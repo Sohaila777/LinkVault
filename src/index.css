@@ -1,10 +1,33 @@
 @import "tailwindcss";
 
+@theme {
+  /* colors */
+  --color-primary: #f8fafcb2;
+  --color-border: #e2e8f0;
+  --color-button: #0f172b;
+  --color-sidebar: #f8fafc;
+  --color-heading: #0f172b;
+  --color-text: #62748e;
 
+  /* typography */
 
+  --font-sans: "Open Sans", sans-serif;
+  --text-heading: 14px;
+  --text-card: 12px;
+  --text-button: 12px;
 
+  /* radius */
+  --radius-buttons: 8px;
+  --radius-cards: 12px;
+}
 
+.dark {
+  --color-primary: #0f172b;
+  --color-border: #1d293d;
+  --color-button: #f1f5f9;
+  --color-sidebar: #0f172b;
+  --color-heading: #f1f5f9;
+  --color-text: #90a1b9;
+}
 
-
-
-@custom-variant dark(&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *));
