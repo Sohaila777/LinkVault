@@ -1,14 +1,15 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import HomePage from "./pages/HomePage";
+import { BrowserRouter } from "react-router-dom";
+import AppRoutes from "./routes/AppRoutes";
+// import { ThemeProvider } from "./context/ThemeContext";
 
 export default function App() {
   return (
     <div>
-      <BrowserRouter>
-        <Routes>
-        <Route path="/" element={<HomePage />}></Route>
-        </Routes>
-      </BrowserRouter>
+      {/* <ThemeProvider> */}
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      {/* </ThemeProvider> */}
     </div>
   );
 }
