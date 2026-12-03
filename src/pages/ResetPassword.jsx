@@ -3,7 +3,6 @@ import { HiOutlineMail } from "react-icons/hi";
 import { LuEye } from "react-icons/lu";
 import { IoKeyOutline } from "react-icons/io5";
 import { MdOutlineVerifiedUser } from "react-icons/md";
-import Navbar from "../components/layout/Navbar";
 import { useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 
@@ -21,7 +20,6 @@ export default function ResetPassword() {
   });
   return (
     <>
-      <Navbar />
       <div>
         <div className="flex flex-col items-start rounded-lg pt-[77.6px]">
           <div className="flex flex-col items-center text-center">
