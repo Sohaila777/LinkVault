@@ -1,20 +1,43 @@
+import { login } from "../services/authServices";
 import { FcGoogle } from "react-icons/fc";
-import { FiLock } from "react-icons/fi";
-import { HiOutlineMail } from "react-icons/hi";
-import { LuEye } from "react-icons/lu";
 import { FiLogIn } from "react-icons/fi";
 import { SiGithub } from "react-icons/si";
 import { TiArrowRight } from "react-icons/ti";
 import { useFormik } from "formik";
-
+import EmailInput from "../components/EmailInput";
+import Password from "../components/layout/Password";
+import { loginSchema } from "../schemas/loginSchema";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { MdOutlineVerifiedUser } from "react-icons/md";
 export default function Login() {
+  const navigate = useNavigate();
+  const [apiError, setApiError] = useState("");
   const formik = useFormik({
     initialValues: {
       email: "",
       password: "",
+      rememberMe: false,
     },
-    onSubmit: (values) => {
-      console.log(values);
+    validationSchema: loginSchema,
+    onSubmit: async (values) => {
+      setApiError("");
+      try {
+        const response = await login({
+          email: values.email,
+          password: values.password,
+        });
+        const accessToken = response.data.accessToken;
+        localStorage.setItem("accessToken", accessToken);
+        navigate("/home");
+      } catch (error) {
+        const message = error.response?.data?.message;
+        setApiError(
+          Array.isArray(message)
+            ? message.join(",")
+            : message || "Login failed. Please try again",
+        );
+      }
     },
   });
   return (
@@ -22,6 +45,7 @@ export default function Login() {
       <div>
         <div className="flex flex-col items-start rounded-lg pt-[77.6px]">
           <div className="flex flex-col items-center text-center">
+            <button className="text-[#8EC5FF] text-card leading-4 font-semibold flex items-center gap-1.5 border border-[#1C398E80] py-[3.8px] px-[11.8px] rounded-[27px] mb-3"> <MdOutlineVerifiedUser />Secure Sign In</button>
             <h1 className="text-[30px] text-[#0F172B] dark:text-[#F1F5F9] font-extrabold">
               Welcome back
             </h1>
@@ -30,44 +54,50 @@ export default function Login() {
               collections.
             </p>
           </div>
-          <form onSubmit={formik.handleChange} noValidate className="mt-6 rounded-2xl p-[31.8px] bg-sidebar border border-border dark:border-[#1D293D]">
+          <form
+            onSubmit={formik.handleSubmit}
+            noValidate
+            className="mt-6 rounded-2xl p-[31.8px] bg-sidebar border border-border dark:border-[#1D293D]"
+          >
             <div className="flex flex-col items-start mt-4 relative">
-              <label className="text-[#314158] text-card dark:text-[#CAD5E2]">
-                EMAIL ADDRESS
-              </label>
-              <HiOutlineMail className="text-[#90A1B9] dark:text-[#90A1B9] absolute top-9.5 left-3" />
-              <input
-                className="bg-primary border text-[14px] text-[#90A1B9] dark:text-text border-border dark:bg-[#1D293DCC] dark:border-[#1D293D] ps-8.75 rounded-xl mt-1.5 w-[382.39px] h-[42.2px]"
-                type="email"
-                placeholder="you@example.com"
-                name="email"
-                value={formik.values.email}
-                onChange={formik.handleChange}
+              <EmailInput
+                {...formik.getFieldProps("email")}
+                error={formik.touched.email && formik.errors.email}
               />
             </div>
             <div className="flex flex-col items-start mt-4 relative">
-              <label className="text-[#314158] text-card dark:text-[#CAD5E2]">
-                PASSWORD
-              </label>
-              <FiLock className="text-[#90A1B9] dark:text-[#90A1B9] absolute top-9 left-3" />
-              <input
-                className="bg-primary border text-[14px] text-[#90A1B9] dark:text-text border-border dark:bg-[#1D293DCC] dark:border-[#1D293D] ps-8.75 rounded-xl mt-1.5 w-[382.39px] h-[42.2px]"
-                type="password"
-                placeholder="At least 8 characters"
-                name="password"
-                value={formik.values.password}
-                onChange={formik.handleChange}
+              <Password
+                {...formik.getFieldProps("password")}
+                error={formik.touched.password && formik.errors.password}
               />
-              <LuEye className="text-[#90A1B9] dark:text-[#90A1B9] absolute top-9.5 right-3" />
             </div>
-            <div className="mt-4 flex items-center">
-              <input type="checkbox" className="w-4 h-4.5 me-2.5" />
+            <div className="mt-4 flex items-center w-full">
+              <input
+                type="checkbox"
+                className="w-4 h-4.5 me-2.5"
+                {...formik.getFieldProps({
+                  name: "rememberMe",
+                  type: "checkbox",
+                })}
+              />
               <small className="text-text dark:text-[#90A1B9] text-card">
                 Remember me on this device
               </small>
+              <Link
+                to="/auth/forget-password"
+                className="text-text dark:text-[#90A1B9] text-card ms-22"
+              >
+                Forget Password?
+              </Link>
             </div>
             <div className="mt-4">
-              <button className="flex items-center justify-center gap-2 text-[14px] w-[382.39px] h-11 text-white dark:text-[#0F172B] rounded-xl bg-[#0F172B] dark:bg-[#F1F5F9]" type="submit">
+              {apiError && (
+                <p className="text-red-500 text-card">{apiError}</p>
+              )}
+              <button
+                className="flex items-center justify-center gap-2 text-[14px] w-[382.39px] h-11 text-white dark:text-[#0F172B] rounded-xl bg-[#0F172B] dark:bg-[#F1F5F9]"
+                type="submit"
+              >
                 <FiLogIn /> Sign In
               </button>
             </div>
@@ -88,11 +118,14 @@ export default function Login() {
                 GitHub
               </button>
             </div>
-            <small className="flex items-center ps-[95.21px] mt-8 dark:text-[#90A1B9]">
+            <small className="flex items-center justify-center mt-8 dark:text-[#90A1B9]">
               Don't have an account?
-              <span className="flex items-center ml-1 dark:text-[#F1F5F9]">
+              <Link
+                to="/auth/register"
+                className="flex items-center ml-1 dark:text-[#F1F5F9]"
+              >
                 Create one now <TiArrowRight />
-              </span>
+              </Link>
             </small>
           </form>
         </div>

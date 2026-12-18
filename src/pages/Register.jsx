@@ -1,24 +1,48 @@
-import { FiUser } from "react-icons/fi";
-import { HiOutlineMail } from "react-icons/hi";
-import { FiLock } from "react-icons/fi";
-import { LuEye } from "react-icons/lu";
+import { signup } from "../services/authServices";
 import { FiUserPlus } from "react-icons/fi";
 import { FcGoogle } from "react-icons/fc";
 import { SiGithub } from "react-icons/si";
 import { TiArrowRight } from "react-icons/ti";
 import { useFormik } from "formik";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import EmailInput from "../components/EmailInput";
+import FullNameInput from "../components/FullNameInput";
+import Password from "../components/layout/Password";
+import { registerSchema } from "../schemas/registerSchema";
+import ConfirmPassword from "../components/layout/ConfirmPassword";
+import { useState } from "react";
+import { LuSparkles } from "react-icons/lu";
 
 export default function Register() {
+  const navigate = useNavigate();
+  const [apiError, setApiError] = useState("");
   const formik = useFormik({
     initialValues: {
       fullName: "",
       email: "",
       password: "",
       confirmPassword: "",
+      acceptTerms: false,
     },
-    onSubmit: (values) => {
-      console.log(values);
+    validationSchema: registerSchema,
+    onSubmit: async (values) => {
+      setApiError("");
+      try {
+        await signup({
+          name: values.fullName,
+          email: values.email,
+          password: values.password,
+          confirmPassword: values.confirmPassword,
+        });
+        navigate("/auth/verify-otp", { state: { email: values.email } });
+      } catch (error) {
+        const message = error.response?.data?.message;
+        setApiError(
+          Array.isArray(message)
+            ? message.join(",")
+            : message || "Something went wrong",
+        );
+      }
     },
   });
   return (
@@ -26,6 +50,7 @@ export default function Register() {
       <div>
         <div className="flex flex-col items-start rounded-lg pt-[77.6px]">
           <div className="flex flex-col items-center text-center">
+            <button className="text-[#8EC5FF] text-card leading-4 font-semibold flex items-center gap-1.5 border border-[#1C398E80] py-[3.8px] px-[11.8px] rounded-[27px] mb-3"><LuSparkles /> Free Vault Account</button>
             <h1 className="text-[30px] text-[#0F172B] dark:text-[#F1F5F9] font-extrabold">
               Create your account
             </h1>
@@ -34,55 +59,52 @@ export default function Register() {
               bookmarks in one secure vault.
             </p>
           </div>
-          <form onSubmit={formik.handleChange} noValidate className="mt-6 rounded-2xl p-[31.8px] bg-sidebar border border-border dark:border-[#1D293D]">
+          <form
+            onSubmit={formik.handleSubmit}
+            noValidate
+            className="mt-6 rounded-2xl p-[31.8px] bg-sidebar border border-border dark:border-[#1D293D]"
+          >
             <div className="flex relative flex-col items-start">
-              <label className="text-[#314158] text-card dark:text-[#CAD5E2]">
-                FULL NAME
-              </label>
-              <FiUser className="text-[#90A1B9] dark:text-[#90A1B9] absolute top-9 left-3" />
-              <input
-                className="bg-primary border text-[14px] text-[#90A1B9] dark:text-text border-border dark:bg-[#1D293DCC] dark:border-[#1D293D] ps-8.75 rounded-xl mt-1.5 w-[382.39px] h-[42.2px]"
-                type="text"
-                placeholder="Sohaila Gamal"
+              <FullNameInput
+                {...formik.getFieldProps("fullName")}
+                error={formik.touched.fullName && formik.errors.fullName}
               />
             </div>
             <div className="flex flex-col items-start mt-4 relative">
-              <label className="text-[#314158] text-card dark:text-[#CAD5E2]">
-                EMAIL ADDRESS
-              </label>
-              <HiOutlineMail className="text-[#90A1B9] dark:text-[#90A1B9] absolute top-9.5 left-3" />
-              <input
-                className="bg-primary border text-[14px] text-[#90A1B9] dark:text-text border-border dark:bg-[#1D293DCC] dark:border-[#1D293D] ps-8.75 rounded-xl mt-1.5 w-[382.39px] h-[42.2px]"
-                type="email"
-                placeholder="you@domain.com"
+              <EmailInput
+                {...formik.getFieldProps("email")}
+                error={formik.touched.email && formik.errors.email}
               />
             </div>
             <div className="flex flex-col items-start mt-4 relative">
-              <label className="text-[#314158] text-card dark:text-[#CAD5E2]">
-                PASSWORD
-              </label>
-              <FiLock className="text-[#90A1B9] dark:text-[#90A1B9] absolute top-9 left-3" />
-              <input
-                className="bg-primary border text-[14px] text-[#90A1B9] dark:text-text border-border dark:bg-[#1D293DCC] dark:border-[#1D293D] ps-8.75 rounded-xl mt-1.5 w-[382.39px] h-[42.2px]"
-                type="password"
-                placeholder="At least 8 characters"
+              <Password
+                {...formik.getFieldProps("password")}
+                error={formik.touched.password && formik.errors.password}
               />
-              <LuEye className="text-[#90A1B9] dark:text-[#90A1B9] absolute top-9.5 right-3" />
             </div>
             <div className="flex flex-col items-start mt-4 relative">
-              <label className="text-[#314158] text-card dark:text-[#CAD5E2]">
-                CONFIRM PASSWORD
-              </label>
-              <FiLock className="text-[#90A1B9] dark:text-[#90A1B9] absolute top-9 left-3" />
-              <input
-                className="bg-primary border text-[14px] text-[#90A1B9] dark:text-text border-border dark:bg-[#1D293DCC] dark:border-[#1D293D] ps-8.75 rounded-xl mt-1.5 w-[382.39px] h-[42.2px]"
-                type="password"
-                placeholder="Repeat your password"
+              <ConfirmPassword
+                {...formik.getFieldProps("confirmPassword")}
+                error={
+                  formik.touched.confirmPassword &&
+                  formik.errors.confirmPassword
+                }
               />
-              <LuEye className="text-[#90A1B9] dark:text-[#90A1B9] absolute top-9.5 right-3" />
             </div>
             <div className="mt-4 flex items-center">
-              <input type="checkbox" className="w-4 h-4.5 me-2.5" />
+              <input
+                type="checkbox"
+                className="w-4 h-4.5 me-2.5"
+                {...formik.getFieldProps({
+                  name: "acceptTerms",
+                  type: "checkbox",
+                })}
+              />
+              {formik.touched.acceptTerms && formik.errors.acceptTerms && (
+                <p className="text-red-500 text-xs mt-1">
+                  {formik.errors.acceptTerms}
+                </p>
+              )}
               <small className="text-text dark:text-[#90A1B9] text-card">
                 I agree to LinkVault's
                 <span className="text-[#0F172B] dark:text-[#E2E8F0] underline ml-1">
@@ -96,8 +118,14 @@ export default function Register() {
               </small>
             </div>
             <div className="mt-4">
-              <button className="flex items-center justify-center gap-2 w-[382.39px] h-11 text-white dark:text-[#0F172B] rounded-xl bg-[#0F172B] dark:bg-[#F1F5F9]" type="submit">
-                <FiUserPlus /> Create Account
+              {apiError && <p className="text-red-500 text-card">{apiError}</p>}
+              <button
+                disabled={formik.isSubmitting}
+                className="flex items-center justify-center gap-2 w-[382.39px] h-11 text-white dark:text-[#0F172B] rounded-xl bg-[#0F172B] dark:bg-[#F1F5F9]"
+                type="submit"
+              >
+                <FiUserPlus />{" "}
+                {formik.isSubmitting ? "Creating account..." : "Create Account"}
               </button>
             </div>
             <div className="flex items-center mt-6 gap-3">
@@ -118,12 +146,13 @@ export default function Register() {
               </button>
             </div>
             <small className="flex items-center ps-[95.21px] mt-8 dark:text-[#90A1B9]">
-              <Link to="/login">Already have an account?</Link>
+              <Link to="/auth/login">Already have an account?</Link>
               <span className="flex items-center ml-1 dark:text-[#F1F5F9]">
                 Sign In <TiArrowRight />
               </span>
             </small>
           </form>
+          {/* <pre>{JSON.stringify(formik.values, null, 2)}</pre> */}
         </div>
       </div>
     </>

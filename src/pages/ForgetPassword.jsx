@@ -1,18 +1,21 @@
-import { HiOutlineMail } from "react-icons/hi";
 import { TiArrowRight } from "react-icons/ti";
 import { SlPaperPlane } from "react-icons/sl";
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { useFormik } from "formik";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { forgetPasswordSchema } from "../schemas/forgetPasswordSchema";
+import EmailInput from "../components/EmailInput";
+import { IoKeyOutline } from "react-icons/io5";
 
-export default function ResetPassword() {
+export default function ForgetPassword() {
   const navigate = useNavigate();
   const formik = useFormik({
     initialValues: {
-      registeredEmail: "",
+      email: "",
     },
-    onSubmit: () => {
-      navigate("/verify-otp");
+    validationSchema: forgetPasswordSchema,
+    onSubmit: (values) => {
+      navigate("/auth/verify-otp", { state: { email: values.email } });
     },
   });
   return (
@@ -20,6 +23,9 @@ export default function ResetPassword() {
       <div>
         <div className="flex flex-col items-start rounded-lg pt-[77.6px]">
           <div className="flex flex-col items-center text-center">
+            <button className="text-[#8EC5FF] text-card leading-4 font-semibold flex items-center gap-1.5 border border-[#1C398E80] py-[3.8px] px-[11.8px] rounded-[27px] mb-3">
+              <IoKeyOutline /> Password Recovery
+            </button>
             <h1 className="text-[30px] text-[#0F172B] dark:text-[#F1F5F9] font-extrabold">
               Reset your password
             </h1>
@@ -34,15 +40,10 @@ export default function ResetPassword() {
             className="mt-6 rounded-2xl p-[31.8px] bg-sidebar border border-border dark:border-[#1D293D]"
           >
             <div className="flex flex-col items-start mt-4 relative">
-              <label className="text-[#314158] text-card dark:text-[#CAD5E2]">
-                REGISTERED EMAIL
-              </label>
-              <HiOutlineMail className="text-[#90A1B9] dark:text-[#90A1B9] absolute top-9.5 left-3" />
-              <input
-                className="bg-primary border text-[14px] text-[#90A1B9] dark:text-text border-border dark:bg-[#1D293DCC] dark:border-[#1D293D] ps-8.75 rounded-xl mt-1.5 w-[382.39px] h-[42.2px]"
-                type="email"
-                placeholder="you@domain.com"
-                {...formik.getFieldProps("registeredEmail")}
+              <EmailInput
+                label="REGISTERED EMAIL"
+                {...formik.getFieldProps("email")}
+                error={formik.touched.email && formik.errors.email}
               />
             </div>
             <div className="mt-4">
@@ -53,10 +54,13 @@ export default function ResetPassword() {
                 <SlPaperPlane /> Send Verification Code <TiArrowRight />
               </button>
             </div>
-            <small className="flex items-center gap-1.5 ps-[140.6px] mt-8 dark:text-[#90A1B9]">
+            <Link
+              to="/auth/login"
+              className="flex items-center text-card gap-1.5 ps-[140.6px] mt-8 dark:text-[#90A1B9]"
+            >
               <FaArrowLeftLong />
               Back to Sign In
-            </small>
+            </Link>
           </form>
         </div>
       </div>
